@@ -1,0 +1,68 @@
+apiVersion: gateway.kgateway.dev/v1alpha1
+kind: GatewayExtension
+metadata:
+  name: extauth
+  namespace: common-infrastructure
+spec:
+  type: ExtAuth
+  extAuth:
+    grpcService:
+      backendRef:
+        name: ext-authz
+        port: 9000
+---
+apiVersion: gateway.kgateway.dev/v1alpha1
+kind: TrafficPolicy
+metadata:
+  namespace: common-infrastructure
+  name: gateway-ext-auth-policy
+  labels:
+    app: ext-authz
+spec:
+  targetRefs:
+  - group: gateway.networking.k8s.io
+    kind: Gateway
+    name: egress-gateway
+  extAuth:
+    extensionRef: 
+      name: extauth
+---
+# Service definition for the external authorization server
+apiVersion: v1
+kind: Service
+metadata:
+  namespace: common-infrastructure
+  name: ext-authz
+  labels:
+    app: ext-authz
+spec:
+  ports:
+  - port: 9000
+    targetPort: 9000
+    protocol: TCP
+    appProtocol: kubernetes.io/h2c
+  selector:
+    app: ext-authz
+---
+# Deployment configuration for the external authorization server
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  namespace: common-infrastructure
+  name: ext-authz
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ext-authz
+  template:
+    metadata:
+      labels:
+        app: ext-authz
+        app.kubernetes.io/name: ext-authz
+    spec:
+      containers:
+      - image: us-docker.pkg.dev/developers-369321/gloo-platform-dev/ext-authz:2.0.0-dfp-demo
+        name: ext-authz
+        ports:
+        - containerPort: 9000

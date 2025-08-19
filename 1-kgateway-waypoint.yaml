@@ -1,0 +1,28 @@
+# kubectl label ns common-infrastructure istio.io/use-waypoint=egress-gateway
+
+# Gateway configuration for the egress gateway
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: egress-gateway
+  namespace: common-infrastructure
+spec:
+  gatewayClassName: kgateway-waypoint
+  listeners:
+  - name: proxy
+    port: 15088
+    protocol: istio.io/PROXY
+    allowedRoutes:
+      namespaces:
+        from: All
+---
+# Backend configuration for Dynamic Forward Proxy
+apiVersion: gateway.kgateway.dev/v1alpha1
+kind: Backend
+metadata:
+  name: dfp-backend
+  namespace: common-infrastructure
+spec:
+  type: DynamicForwardProxy
+  dynamicForwardProxy:
+    enableTls: true
