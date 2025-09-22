@@ -1,14 +1,14 @@
 apiVersion: networking.istio.io/v1
 kind: ServiceEntry
 metadata:
-  name: httpbin-org
+  name: httpbingo-org
   namespace: common-infrastructure
   labels:
     istio.io/use-waypoint: egress-gateway
     istio.io/use-waypoint-namespace: common-infrastructure
 spec:
   hosts:
-  - httpbin.org
+  - httpbingo.org
   ports:
   - number: 80
     name: http
@@ -25,7 +25,7 @@ spec:
   targetRefs:
   - group: networking.istio.io
     kind: ServiceEntry
-    name: httpbin-org
+    name: httpbingo-org
   validation:
-    hostname: "httpbin.org"
+    hostname: "httpbingo.org"
     wellKnownCACertificates: System

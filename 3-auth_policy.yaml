@@ -7,7 +7,7 @@ spec:
   targetRefs:
   - kind: ServiceEntry
     group: networking.istio.io
-    name: httpbin-org
+    name: httpbingo-org
   action: ALLOW
   rules:
   - from:
